@@ -1,3 +1,3 @@
 Welcome to the supertokens-python wiki!
 
-https://github.com/supertokens/supertokens-python/wiki/Notes-about-the-python-SDK
+See [Notes](https://github.com/supertokens/supertokens-python/wiki/Notes-about-the-python-SDK)
