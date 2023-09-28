@@ -10,6 +10,8 @@
   print("Slept for 1 sec")
   ```
 
+Publically exposed `syncio` and `asyncio` functions have separate directories/modules. Please make sure that they are always consistent with each other.
+
 - To run tests in CI without dev tag, you can create a branch `test-cicd/*` and circleci will pick it up.
 ```sh
 git checkout -b test-cicd/my-feature
@@ -37,6 +39,38 @@ git push --set-upstream origin test-cicd/my-feature
 - You'd often face pylint/pyright errors. In that case, you can either find a fix or add comment `# pylint: disable=rule-name`. Here rule name can be found by quickly doing a search. Some examples are `no-self-use`, `redefined-builtin`, `too-many-public-methods`, etc. But please disable them as the last resort. Try always to find a cleaner approach because we have added pylint to ensure best practices.
 
 - In python SDK, we had to introduce a response mutators to attach session to the response object. They are nothing but list of functions that are given a response object and the functions run in sequence (to alter headers, cookies, etc) just before sending the response to the end user.
+
+- Mappings for equivalent files in Node vs. Python SDK:
+```js
+error.ts => exceptions.py
+index.ts => __init__.py
+types.ts => interfaces.py
+```
+
+- We often use `ABC` to implement abstract base classes
+
+```python
+from abc import ABC
+from typing import Literal
+
+class ContactConfig(ABC):
+    STATIC_VARIABLE: str = "value"
+
+    @staticmethod
+    def my_static_method(): # Note that self isn't passed
+        return "foo"
+
+   @property
+   def prop(self):
+       return "bar"
+
+    def __init__(self, contact_method: Literal["PHONE", "EMAIL", "EMAIL_OR_PHONE"]):
+        self.contact_method = contact_method
+
+    @abc.abstractmethod
+    async def method_to_implement_in_child():
+        pass
+```
 
 ## Code style:
 Try to follow [Google's python style guide](https://google.github.io/styleguide/pyguide.html). As a devtools company, it's important that our SDKs feel native and smooth for our users (developers)
